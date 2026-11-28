@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { PLANS, PLAN_IDS, whatsappPlanUrl, type PlanId } from "@/lib/plans";
+import { SignupSection } from "@/components/home/signup-section";
 import { resetRole } from "@/lib/use-role";
 
 type Panel = null | "login" | "signup";
@@ -21,11 +21,6 @@ export function HomeActions() {
   const [password, setPassword] = useState("");
   const [loginError, setLoginError] = useState("");
   const [loading, setLoading] = useState(false);
-
-  // Kreye yon kont
-  const [suName, setSuName] = useState("");
-  const [suEmail, setSuEmail] = useState("");
-  const [suError, setSuError] = useState("");
 
   async function handleLogin(e: React.FormEvent) {
     e.preventDefault();
@@ -58,17 +53,6 @@ export function HomeActions() {
     }
   }
 
-  function openWhatsapp(planId?: PlanId) {
-    const name = suName.trim();
-    const mail = suEmail.trim();
-    if (name.length < 2 || !/^\S+@\S+\.\S+$/.test(mail)) {
-      setSuError("Antre non ou ak yon imèl valid anvan ou chwazi plan an.");
-      return;
-    }
-    setSuError("");
-    window.open(whatsappPlanUrl(planId, { name, email: mail }), "_blank", "noopener,noreferrer");
-  }
-
   const toggle = (p: Exclude<Panel, null>) => setPanel((cur) => (cur === p ? null : p));
 
   return (
@@ -82,14 +66,7 @@ export function HomeActions() {
         >
           Konekte (pwopriyetè / anplwaye)
         </button>
-        <button
-          type="button"
-          onClick={() => toggle("signup")}
-          aria-expanded={panel === "signup"}
-          className="block w-full rounded-card border border-forest text-forest py-3 text-sm font-medium"
-        >
-          Kreye yon kont
-        </button>
+        <SignupSection open={panel === "signup"} onToggle={() => toggle("signup")} />
       </div>
 
       {panel === "login" && (
@@ -124,42 +101,6 @@ export function HomeActions() {
             Mo de pas bliye?
           </a>
         </form>
-      )}
-
-      {panel === "signup" && (
-        <div className="mt-5 text-left">
-          <p className="text-xs text-ink/60 dark:text-white/60 mb-3">
-            Bay non ak imèl ou, chwazi yon plan, epi WhatsApp ap louvri dirèkteman pou w pale ak nou.
-          </p>
-          <label htmlFor="su-name" className={labelClass}>Non ou</label>
-          <input id="su-name" autoComplete="name" value={suName} onChange={(e) => setSuName(e.target.value)} className={inputClass} />
-          <label htmlFor="su-email" className={labelClass}>Imèl ou</label>
-          <input id="su-email" type="email" autoComplete="email" value={suEmail} onChange={(e) => setSuEmail(e.target.value)} className={inputClass} />
-          <div className="space-y-2 mt-1">
-            {PLAN_IDS.map((id) => (
-              <button
-                key={id}
-                type="button"
-                onClick={() => openWhatsapp(id)}
-                className="w-full text-left flex items-center justify-between gap-3 rounded border border-ink/15 dark:border-dark-border px-3 py-2.5 text-sm hover:bg-forest/5"
-              >
-                <span>
-                  <span className="block font-medium">{PLANS[id].label}</span>
-                  <span className="block text-xs text-ink/55 dark:text-white/55">{PLANS[id].description}</span>
-                </span>
-                <span className="font-bold text-forest whitespace-nowrap">{PLANS[id].priceHtg} HTG</span>
-              </button>
-            ))}
-          </div>
-          {suError && <p className="text-sm text-brick mt-3" role="alert">{suError}</p>}
-          <button
-            type="button"
-            onClick={() => openWhatsapp()}
-            className="block text-center w-full bg-forest text-white rounded-card py-2.5 text-sm font-medium mt-4"
-          >
-            Kontakte nou sou WhatsApp
-          </button>
-        </div>
       )}
     </div>
   );

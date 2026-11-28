@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useLanguage } from "@/lib/i18n/language-provider";
 import { tr } from "@/lib/i18n/tr";
 import { resetRole } from "@/lib/use-role";
+import { SignupSection } from "@/components/home/signup-section";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -16,6 +17,7 @@ export default function LoginPage() {
   const [step, setStep] = useState<"password" | "mfa">("password");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [signupOpen, setSignupOpen] = useState(false);
 
   // Apre yon chanjman modpas obligatwa, itilizatè 2FA a vini dirèkteman nan etap kòd la.
   useEffect(() => {
@@ -81,7 +83,7 @@ export default function LoginPage() {
   const labelClass = "block text-xs font-medium text-ink/70 dark:text-paper/70 mb-1";
 
   return (
-    <main className="min-h-screen flex items-center justify-center bg-paper px-4">
+    <main className="min-h-screen flex flex-col items-center justify-center gap-4 bg-paper px-4 py-8">
       <form
         onSubmit={handleSubmit}
         className="w-full max-w-sm bg-white dark:bg-dark-surface border border-ink/10 dark:border-dark-border rounded-card p-8"
@@ -171,6 +173,11 @@ export default function LoginPage() {
         )}
       </form>
 
+      {step === "password" && (
+        <div className="w-full max-w-sm bg-white dark:bg-dark-surface border border-ink/10 dark:border-dark-border rounded-card p-6">
+          <SignupSection open={signupOpen} onToggle={() => setSignupOpen((v) => !v)} />
+        </div>
+      )}
     </main>
   );
 }
