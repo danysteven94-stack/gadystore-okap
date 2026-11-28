@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useLanguage } from "@/lib/i18n/language-provider";
 import { tr } from "@/lib/i18n/tr";
 import { resetRole } from "@/lib/use-role";
+import { PLANS, PLAN_IDS, whatsappPlanUrl } from "@/lib/plans";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -81,7 +82,7 @@ export default function LoginPage() {
   const labelClass = "block text-xs font-medium text-ink/70 dark:text-paper/70 mb-1";
 
   return (
-    <main className="min-h-screen flex items-center justify-center bg-paper px-4">
+    <main className="min-h-screen flex flex-col items-center justify-center gap-4 bg-paper px-4 py-8">
       <form
         onSubmit={handleSubmit}
         className="w-full max-w-sm bg-white dark:bg-dark-surface border border-ink/10 dark:border-dark-border rounded-card p-8"
@@ -170,6 +171,46 @@ export default function LoginPage() {
           </button>
         )}
       </form>
+
+      {step === "password" && (
+        <section className="w-full max-w-sm bg-white dark:bg-dark-surface border border-ink/10 dark:border-dark-border rounded-card p-6">
+          <h2 className="font-display text-lg mb-1">
+            {tr(lang, { ht: "Ou poko gen kont?", fr: "Pas encore de compte ?", en: "No account yet?" })}
+          </h2>
+          <p className="text-xs text-ink/60 dark:text-paper/60 mb-4">
+            {tr(lang, {
+              ht: "Chwazi yon plan, nou ouvri WhatsApp dirèkteman pou w pale ak nou.",
+              fr: "Choisissez un plan, WhatsApp s'ouvre directement pour nous écrire.",
+              en: "Pick a plan and WhatsApp opens directly so you can message us.",
+            })}
+          </p>
+          <div className="space-y-2">
+            {PLAN_IDS.map((id) => (
+              <a
+                key={id}
+                href={whatsappPlanUrl(id)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center justify-between gap-3 rounded border border-ink/15 dark:border-dark-border px-3 py-2.5 text-sm hover:bg-forest/5"
+              >
+                <span>
+                  <span className="block font-medium">{PLANS[id].label}</span>
+                  <span className="block text-xs text-ink/55 dark:text-paper/55">{PLANS[id].description}</span>
+                </span>
+                <span className="font-bold text-forest whitespace-nowrap">{PLANS[id].priceHtg} HTG</span>
+              </a>
+            ))}
+          </div>
+          <a
+            href={whatsappPlanUrl()}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="block text-center w-full bg-forest text-white rounded py-2.5 text-sm font-medium mt-4"
+          >
+            {tr(lang, { ht: "Kontakte nou sou WhatsApp", fr: "Nous contacter sur WhatsApp", en: "Contact us on WhatsApp" })}
+          </a>
+        </section>
+      )}
     </main>
   );
 }

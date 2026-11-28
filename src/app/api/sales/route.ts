@@ -1,3 +1,4 @@
+import { invalidateCapital } from "@/lib/capital";
 import { NextRequest, NextResponse } from "next/server";
 import { userOwnsBusiness } from "@/lib/shop";
 import { withIdempotency } from "@/lib/idempotency";
@@ -140,6 +141,7 @@ async function postHandler(req: NextRequest) {
     }
 
     await notifyNewSale(businessId, sale.total, session.email);
+    await invalidateCapital(businessId); // kapital la dwe wè vant lan touswit
 
     return NextResponse.json({ sale }, { status: 201 });
   } catch (err) {

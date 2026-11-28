@@ -70,7 +70,7 @@ export async function PATCH(
   const email = decodeURIComponent(rawEmail).trim().toLowerCase();
   const isSuperCaller = isSuperAdmin(session.email);
 
-  // Asiyen antrepriz bay yon anplwaye (jesyonè/kesye) ou menm ou te kreye.
+  // Asiyen antrepriz bay yon anplwaye (jesyonè/kesye/administratè limite) ou menm ou te kreye.
   // Ou pa ka bay aksè a yon antrepriz ki pa pa ou, ni asiyen yon lòt administratè.
   if (action === "set_businesses") {
     const ids: unknown = body.businessIds;
@@ -82,7 +82,7 @@ export async function PATCH(
       return NextResponse.json({ error: "Itilizatè pa jwenn." }, { status: 404 });
     }
     if (target.role === "admin" || email === SUPER_ADMIN_EMAIL) {
-      return NextResponse.json({ error: "Asiyasyon antrepriz fèt sèlman pou jesyonè ak kesye." }, { status: 400 });
+      return NextResponse.json({ error: "Asiyasyon antrepriz fèt sèlman pou jesyonè, kesye ak administratè limite." }, { status: 400 });
     }
     const unique = [...new Set(ids as string[])];
     for (const id of unique) {

@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { BusinessForm, type BusinessFormValues } from "@/components/business/business-form";
 import { useLanguage } from "@/lib/i18n/language-provider";
+import { useRole } from "@/lib/use-role";
 import type { Business } from "@/types";
 
 const ICONS: Record<string, React.ElementType> = {
@@ -25,6 +26,8 @@ const ICONS: Record<string, React.ElementType> = {
 
 export default function BusinessesPage() {
   const { t } = useLanguage();
+  const role = useRole();
+  const canCreateBusiness = role === "admin"; // admin_limite pa ka kreye antrepriz (sèvè a refize tou)
   const [businesses, setBusinesses] = useState<Business[] | null>(null);
   const [formTarget, setFormTarget] = useState<"new" | Business | null>(null);
   const [saving, setSaving] = useState(false);
@@ -99,12 +102,14 @@ export default function BusinessesPage() {
             {t("businesses_subtitle")}
           </p>
         </div>
-        <button
-          onClick={() => setFormTarget("new")}
-          className="inline-flex items-center gap-2 bg-brick hover:bg-brick-dark text-white rounded-md px-4 py-2.5 text-sm font-medium shrink-0"
-        >
-          <Plus size={16} /> {t("businesses_add")}
-        </button>
+        {canCreateBusiness && (
+          <button
+            onClick={() => setFormTarget("new")}
+            className="inline-flex items-center gap-2 bg-brick hover:bg-brick-dark text-white rounded-md px-4 py-2.5 text-sm font-medium shrink-0"
+          >
+            <Plus size={16} /> {t("businesses_add")}
+          </button>
+        )}
       </div>
 
       {error && <p className="text-sm text-brick mt-4">{error}</p>}

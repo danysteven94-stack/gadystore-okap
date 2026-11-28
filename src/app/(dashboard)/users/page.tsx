@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { UserCog, Plus, Loader2, ShieldCheck, Trash2, RefreshCw, Copy, Check, MessageCircle, KeyRound } from "lucide-react";
 import { useLanguage } from "@/lib/i18n/language-provider";
 
-type Role = "admin" | "gestionnaire" | "caissier";
+type Role = "admin" | "admin_limite" | "gestionnaire" | "caissier";
 
 interface UserSummary {
   id: string;
@@ -47,6 +47,7 @@ export default function UsersPage() {
   const { t } = useLanguage();
   const ROLE_LABELS: Record<Role, string> = {
     admin: t("users_role_label_admin"),
+    admin_limite: t("users_role_label_admin_limited"),
     gestionnaire: t("users_role_label_manager"),
     caissier: t("users_role_label_cashier"),
   };
@@ -356,7 +357,11 @@ export default function UsersPage() {
               <select value={role} onChange={(e) => setRole(e.target.value as Role)} className={`${inputClass} sm:max-w-xs`}>
                 <option value="gestionnaire">{t("users_role_manager")}</option>
                 <option value="caissier">{t("users_role_cashier")}</option>
-                <option value="admin">{t("users_role_admin")}</option>
+                {isSuperAdmin ? (
+                  <option value="admin">{t("users_role_admin")}</option>
+                ) : (
+                  <option value="admin_limite">{t("users_role_admin_limited")}</option>
+                )}
               </select>
             </label>
             {isSuperAdmin && role === "admin" && (

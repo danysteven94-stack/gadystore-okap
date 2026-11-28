@@ -16,7 +16,7 @@ async function getSession(req: NextRequest) {
 const createUserSchema = z.object({
   email: z.string().email(),
   fullName: z.string().trim().min(2).max(80),
-  role: z.enum(["admin", "gestionnaire", "caissier"]).default("gestionnaire"),
+  role: z.enum(["admin", "admin_limite", "gestionnaire", "caissier"]).default("gestionnaire"),
   plan: z.string().optional(), // sèlman kont prensipal la ka chwazi l
 });
 
@@ -95,8 +95,14 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Antre non konplè a ak yon imèl valid." }, { status: 400 });
   }
 
-  const { role, fullName } = parsed.data;
+  const { fullName } = parsed.data;
   const isSuper = isSuperAdmin(session.email);
+  // Yon administratè ki PA kont prensipal la pa ka kreye yon lòt administratè konplè:
+  // kont li kreye a toujou "admin_limite" (pa kreye kont/antrepriz; wè sèlman sa kreyatè a asiyen l).
+  const role: UserRole =
+    parsed.data.role === "admin_limite" || (parsed.data.role === "admin" && !isSuper)
+      ? "admin_limite"
+      : parsed.data.role;
   // Kont prensipal la chwazi plan an lè l kreye yon kont admin (pwopriyetè). Lòt kont yo eritye.
   let plan: PlanId | undefined;
   if (isSuper && role === "admin") {

@@ -1,3 +1,4 @@
+import { invalidateCapital } from "@/lib/capital";
 import { randomUUID } from "crypto";
 import { redis, hsetClean } from "@/lib/upstash";
 import { notifyNewSale } from "@/lib/notifications";
@@ -61,6 +62,7 @@ export async function recordOrderSaleIfReady(
   await hsetClean(`sale:${sale.id}`, sale as unknown as Record<string, unknown>);
   await redis.lpush(`business:${sale.businessId}:sales:${sale.createdAt.slice(0, 10)}`, sale.id);
   await redis.hset(`order:${orderId}`, { saleId: sale.id });
+  await invalidateCapital(sale.businessId);
   await notifyNewSale(sale.businessId, sale.total, actorEmail);
   return sale;
 }

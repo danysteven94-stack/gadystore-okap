@@ -1,3 +1,4 @@
+import { invalidateCapital } from "@/lib/capital";
 import { NextRequest, NextResponse } from "next/server";
 import { userOwnsBusiness } from "@/lib/shop";
 import { z } from "zod";
@@ -93,6 +94,7 @@ export async function POST(req: NextRequest) {
   await hsetClean(`return:${record.id}`, record as unknown as Record<string, unknown>);
   await redis.lpush(`business:${businessId}:returns`, record.id);
   await redis.ltrim(`business:${businessId}:returns`, 0, 199);
+  await invalidateCapital(businessId);
   await audit(req, { email: session.email, role: session.role }, {
     action: "return.create",
     businessId,

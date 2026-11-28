@@ -1,3 +1,4 @@
+import { invalidateCapital } from "@/lib/capital";
 import { NextRequest, NextResponse } from "next/server";
 import { userOwnsBusiness } from "@/lib/shop";
 import { withIdempotency } from "@/lib/idempotency";
@@ -76,6 +77,7 @@ async function postHandler(req: NextRequest) {
   const day = expense.createdAt.slice(0, 10);
   await redis.lpush(`business:${expense.businessId}:expenses:${day}`, expense.id);
   await notifyLargeExpense(expense.businessId, expense.amount);
+  await invalidateCapital(expense.businessId); // kes/labank ajou touswit
 
   return NextResponse.json({ expense }, { status: 201 });
 }

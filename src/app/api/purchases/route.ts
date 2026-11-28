@@ -1,3 +1,4 @@
+import { invalidateCapital } from "@/lib/capital";
 import { NextRequest, NextResponse } from "next/server";
 import { userOwnsBusiness } from "@/lib/shop";
 import { withIdempotency } from "@/lib/idempotency";
@@ -87,6 +88,7 @@ async function postHandler(req: NextRequest) {
   for (const item of items) {
     await redis.hincrby(`product:${item.productId}`, "stock", item.qty);
   }
+  await invalidateCapital(businessId); // valè stok la chanje
 
   await pushNotification(
     businessId,

@@ -1,3 +1,4 @@
+import { invalidateCapital } from "@/lib/capital";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { redis } from "@/lib/upstash";
@@ -76,6 +77,7 @@ export async function PATCH(
   }
 
   await redis.hset(`product:${id}`, parsed.data as Record<string, unknown>);
+  await invalidateCapital(existing.businessId); // stok / pri acha ka chanje valè kapital la
 
   // Jounal odit: sèlman chan sansib yo (pri, stok, piblikasyon...) ak ansyen/nouvo valè yo.
   const changes = diffFields(existing as unknown as Record<string, unknown>, parsed.data as Record<string, unknown>, [
@@ -118,6 +120,7 @@ export async function DELETE(
 
   await redis.del(`product:${id}`);
   await redis.srem(`business:${existing.businessId}:products`, id);
+  await invalidateCapital(existing.businessId);
   await audit(req, { email: session.email, role: session.role }, {
     action: "product.delete",
     businessId: existing.businessId,

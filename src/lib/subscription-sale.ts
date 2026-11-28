@@ -1,3 +1,4 @@
+import { invalidateCapital } from "@/lib/capital";
 import { randomUUID } from "crypto";
 import { redis, hsetClean } from "@/lib/upstash";
 import { notifyNewSale } from "@/lib/notifications";
@@ -56,6 +57,7 @@ export async function recordSubscriptionSale({
 
   const today = sale.createdAt.slice(0, 10);
   await redis.lpush(`business:${businessId}:sales:${today}`, sale.id);
+  await invalidateCapital(businessId);
 
   if (!silent) await notifyNewSale(businessId, sale.total);
 
@@ -86,5 +88,6 @@ export async function moveSaleDate(saleId: string, paidAtIso: string): Promise<b
     await redis.lpush(`business:${sale.businessId}:sales:${newDay}`, saleId);
   }
   await redis.hset(`sale:${saleId}`, { createdAt: paidAtIso });
+  await invalidateCapital(sale.businessId);
   return true;
 }

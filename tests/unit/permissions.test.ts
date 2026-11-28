@@ -16,6 +16,11 @@ describe("can (RBAC)", () => {
     expect(can("caissier", "sales:write")).toBe(true);
     expect(can("caissier", "invoices:print")).toBe(true);
   });
+  it("admin_limite travay (vant, pwodwi) men pa gen \"*\" (kont/antrepriz/backup)", () => {
+    expect(can("admin_limite", "sales:write")).toBe(true);
+    expect(can("admin_limite", "products:write")).toBe(true);
+    expect(can("admin_limite", "*")).toBe(false);
+  });
   it("wòl enkoni oswa vid → refize (pa janm kraze)", () => {
     expect(can("hacker" as UserRole, "products:write")).toBe(false);
     expect(can(undefined as unknown as UserRole, "*")).toBe(false);
