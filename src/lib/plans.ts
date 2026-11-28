@@ -50,11 +50,17 @@ export const businessLimitMessage = (max: number) =>
 /** WhatsApp kont prensipal la (endikatif peyi 509 + nimewo a), pou moun ki poko gen kont. */
 export const SALES_WHATSAPP = "50937032512";
 
-/** Lyen WhatsApp ki voye dirèkteman bay kont prensipal la ak plan moun nan chwazi a. */
-export function whatsappPlanUrl(planId?: PlanId): string {
-  const text = planId
-    ? `Bonjou, mwen vle yon kont sou PlatfòmNou. Plan mwen enterese a: ${PLANS[planId].label} (${PLANS[planId].priceHtg} HTG).`
-    : `Bonjou, mwen vle yon kont sou PlatfòmNou. Ki plan ou genyen?\n` +
-      PLAN_IDS.map((id) => `- ${PLANS[id].label}: ${PLANS[id].priceHtg} HTG`).join("\n");
+/** Lyen WhatsApp ki voye dirèkteman bay kont prensipal la ak plan, non ak imèl moun nan. */
+export function whatsappPlanUrl(planId?: PlanId, contact?: { name?: string; email?: string }): string {
+  const who = [
+    contact?.name?.trim() ? `Non: ${contact.name.trim()}` : "",
+    contact?.email?.trim() ? `Imèl: ${contact.email.trim()}` : "",
+  ].filter(Boolean).join("\n");
+  const text =
+    (planId
+      ? `Bonjou, mwen vle yon kont sou PlatfòmNou. Plan mwen chwazi a: ${PLANS[planId].label} (${PLANS[planId].priceHtg} HTG).`
+      : `Bonjou, mwen vle yon kont sou PlatfòmNou. Ki plan ou genyen?\n` +
+        PLAN_IDS.map((id) => `- ${PLANS[id].label}: ${PLANS[id].priceHtg} HTG`).join("\n")) +
+    (who ? `\n${who}` : "");
   return `https://wa.me/${SALES_WHATSAPP}?text=${encodeURIComponent(text)}`;
 }

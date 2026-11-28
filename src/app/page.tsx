@@ -1,8 +1,8 @@
-import Link from "next/link";
 import Image from "next/image";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { verifySession } from "@/lib/session";
+import { HomeActions } from "@/components/home/home-actions";
 
 export const dynamic = "force-dynamic";
 
@@ -21,12 +21,7 @@ export default async function Home() {
         <p className="text-sm text-ink/60 dark:text-white/60 mb-6">
           Platfòm jesyon pou biznis: vant, stock, kòmand ak fakti.
         </p>
-        <Link
-          href="/login"
-          className="block w-full rounded-card bg-ink text-white dark:bg-white dark:text-ink py-3 text-sm font-medium"
-        >
-          Konekte (pwopriyetè / anplwaye)
-        </Link>
+        <HomeActions />
         <p className="text-xs text-ink/40 dark:text-white/40 mt-4">
           Ou se yon kliyan? Itilize lyen boutik la ou te resevwa a.
         </p>
