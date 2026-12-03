@@ -5,6 +5,7 @@ import { parseBusinessIds, verifyPassword, signSession, signPwChangeToken, signM
 import { isTrue } from "@/lib/password";
 import { rateLimit } from "@/lib/shop";
 import { audit } from "@/lib/audit";
+import { trialExpiredFor, expireTrialAccount } from "@/lib/trial";
 
 const loginSchema = z.object({
   email: z.string().email(),
@@ -55,6 +56,20 @@ export async function POST(req: NextRequest) {
     }
 
     await redis.del(emailKey);
+
+    // Esè gratis fini: kont lan dezaktive otomatikman. Pwopriyetè a wè plan yo pou reaktive; anplwaye a wè yon mesaj.
+    if (await trialExpiredFor(email)) {
+      const isOwner = user.plan === "trial";
+      if (isOwner && !(await redis.sismember("users:disabled", email))) await expireTrialAccount(email);
+      await audit(req, { email }, { action: "auth.login_failed", target: { type: "user", label: email }, meta: { reason: "trial_expired" } });
+      return NextResponse.json(
+        isOwner
+          ? { error: "Esè gratis ou a fini. Chwazi yon plan pou reaktive kont ou.", code: "trial_expired" }
+          : { error: "Esè gratis konpayi a fini. Mande pwopriyetè kont lan pou l reaktive l.", code: "trial_expired_staff" },
+        { status: 403 }
+      );
+    }
+
     if (await redis.sismember("users:disabled", email)) {
       await audit(req, { email }, { action: "auth.login_failed", target: { type: "user", label: email }, meta: { reason: "disabled" } });
       return NextResponse.json(

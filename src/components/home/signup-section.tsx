@@ -3,7 +3,10 @@
 import { useState } from "react";
 import { useLanguage } from "@/lib/i18n/language-provider";
 import { tr } from "@/lib/i18n/tr";
-import { PLANS, PLAN_IDS, whatsappPlanUrl, type PlanId } from "@/lib/plans";
+import { PLANS, PAID_PLAN_IDS, whatsappPlanUrl, type PlanId } from "@/lib/plans";
+
+// Esè gratis la an premye, apre sa plan peye yo.
+const SIGNUP_PLAN_IDS: PlanId[] = ["trial", ...PAID_PLAN_IDS];
 
 const inputClass =
   "w-full border border-ink/15 dark:border-dark-border rounded px-3 py-2 mb-3 text-sm bg-transparent focus:outline-none focus:ring-2 focus:ring-forest/30";
@@ -59,7 +62,7 @@ export function SignupSection({ open, onToggle }: { open: boolean; onToggle: () 
           <label htmlFor="su-email" className={labelClass}>{tr(lang, { ht: "Imèl ou", fr: "Votre e-mail", en: "Your email" })}</label>
           <input id="su-email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className={inputClass} />
           <div className="space-y-2 mt-1">
-            {PLAN_IDS.map((id) => (
+            {SIGNUP_PLAN_IDS.map((id) => (
               <button
                 key={id}
                 type="button"
@@ -70,7 +73,7 @@ export function SignupSection({ open, onToggle }: { open: boolean; onToggle: () 
                   <span className="block font-medium">{PLANS[id].label}</span>
                   <span className="block text-xs text-ink/55 dark:text-white/55">{PLANS[id].description}</span>
                 </span>
-                <span className="font-bold text-forest whitespace-nowrap">{PLANS[id].priceHtg} HTG</span>
+                <span className="font-bold text-forest whitespace-nowrap">{PLANS[id].priceHtg ? `${PLANS[id].priceHtg} HTG` : tr(lang, { ht: "Gratis", fr: "Gratuit", en: "Free" })}</span>
               </button>
             ))}
           </div>

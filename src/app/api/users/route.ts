@@ -5,7 +5,7 @@ import { redis } from "@/lib/upstash";
 import { verifySession, hashPassword, can, isSuperAdmin, type UserRole } from "@/lib/auth";
 import { generateTempPassword, isTrue } from "@/lib/password";
 import { getUserPlan } from "@/lib/plan-access";
-import { isPlanId, type PlanId } from "@/lib/plans";
+import { isPlanId, isTrialPlan, trialEndIso, type PlanId } from "@/lib/plans";
 import { audit } from "@/lib/audit";
 
 async function getSession(req: NextRequest) {
@@ -33,6 +33,7 @@ interface UserSummary {
   businessIds: string[];
   createdBy: string;
   plan: PlanId;
+  trialEndsAt: string;
 }
 
 export async function GET(req: NextRequest) {
@@ -62,6 +63,7 @@ export async function GET(req: NextRequest) {
             const plan = (await getUserPlan(String(record.email))).id;
             return {
               plan,
+              trialEndsAt: record.plan === "trial" && record.trialEndsAt ? String(record.trialEndsAt) : "",
               id: record.id as string,
               email: record.email as string,
               fullName: record.fullName ? String(record.fullName) : "",
@@ -131,6 +133,8 @@ export async function POST(req: NextRequest) {
     createdBy: session.email,
     role,
     ...(plan ? { plan } : {}),
+    // Plan esè: kont lan dezaktive otomatikman lè dat sa a rive.
+    ...(plan && isTrialPlan(plan) ? { trialEndsAt: trialEndIso() } : {}),
     // Chak nouvo itilizatè kòmanse ak pwòp done pa yo — pa gen okenn
     // antrepriz pataje ak lòt kont otomatikman.
     businessIds: JSON.stringify([]),

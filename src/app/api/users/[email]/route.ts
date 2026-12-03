@@ -3,7 +3,8 @@ import { redis } from "@/lib/upstash";
 import { verifySession, hashPassword, can, SUPER_ADMIN_EMAIL, isSuperAdmin, revokeSessions } from "@/lib/auth";
 import { generateTempPassword } from "@/lib/password";
 import { userOwnsBusiness } from "@/lib/shop";
-import { isPlanId } from "@/lib/plans";
+import { isPlanId, isTrialPlan, trialEndIso } from "@/lib/plans";
+import { reactivateAfterTrial, trialExpiredFor } from "@/lib/trial";
 import { audit } from "@/lib/audit";
 
 async function getSession(req: NextRequest) {
@@ -110,8 +111,13 @@ export async function PATCH(
       return NextResponse.json({ error: "Plan an fikse sou kont pwopriyetè a (admin). Anplwaye yo swiv li." }, { status: 400 });
     }
     await redis.hset(`user:${email}`, { plan: body.plan });
-    await audit(req, { email: session.email, role: session.role }, { action: "user.set_plan", target: { type: "user", label: email }, meta: { plan: body.plan } });
-    return NextResponse.json({ ok: true, plan: body.plan });
+    // Plan esè: (re)kòmanse 5 jou. Nenpòt lòt plan: retire dat fen esè a.
+    if (isTrialPlan(body.plan)) await redis.hset(`user:${email}`, { trialEndsAt: trialEndIso() });
+    else await redis.hdel(`user:${email}`, "trialEndsAt");
+    // Chanje plan reaktive kont (ak anplwaye yo) ki te dezaktive paske esè a te fini.
+    const reactivated = await reactivateAfterTrial(email);
+    await audit(req, { email: session.email, role: session.role }, { action: "user.set_plan", target: { type: "user", label: email }, meta: { plan: body.plan, reactivated: reactivated.length } });
+    return NextResponse.json({ ok: true, plan: body.plan, reactivated });
   }
 
   // Dezaktive / reaktive: SÈL kont prensipal la gen dwa sa a.
@@ -126,12 +132,16 @@ export async function PATCH(
     if (!user || !user.id) {
       return NextResponse.json({ error: "Itilizatè pa jwenn." }, { status: 404 });
     }
+    if (action === "activate" && (await trialExpiredFor(email))) {
+      return NextResponse.json({ error: "Esè gratis kont sa a fini. Chanje plan li an (lis plan an) pou reaktive l." }, { status: 400 });
+    }
     if (action === "deactivate") {
       await redis.sadd("users:disabled", email);
       await redis.hset(`user:${email}`, { disabled: true, disabledAt: new Date().toISOString() });
     } else {
       await redis.srem("users:disabled", email);
       await redis.hset(`user:${email}`, { disabled: false });
+      await redis.hdel(`user:${email}`, "disabledReason");
     }
     await audit(req, { email: session.email, role: session.role }, { action: action === "deactivate" ? "user.deactivate" : "user.activate", target: { type: "user", label: email } });
     return NextResponse.json({ ok: true, disabled: action === "deactivate" });

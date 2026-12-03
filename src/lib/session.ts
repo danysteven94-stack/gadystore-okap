@@ -1,5 +1,6 @@
 import { SignJWT, jwtVerify } from "jose";
 import { redis } from "@/lib/upstash"; // @upstash/redis = REST/fetch, konpatib Edge
+import { trialExpiredFor } from "@/lib/trial";
 
 // Modil sa a itilize sèlman `jose`, ki konpatib ak Edge Runtime — kontrèman
 // ak bcryptjs, ki bezwen Node.js. `middleware.ts` DWE enpòte de la a, jamè
@@ -61,11 +62,12 @@ export async function verifySession(
     const now = Date.now();
     let st = authStateCache.get(email);
     if (!st || st.exp < now) {
-      const [disabled, after] = await Promise.all([
+      const [disabled, after, trialExpired] = await Promise.all([
         redis.sismember("users:disabled", email),
         redis.get<number | string>(`sess:after:${email}`),
+        trialExpiredFor(email), // esè gratis fini = sesyon an invalid (menm si kron an poko pase)
       ]);
-      st = { disabled: !!disabled, after: after ? Number(after) : 0, exp: now + 60_000 };
+      st = { disabled: !!disabled || trialExpired, after: after ? Number(after) : 0, exp: now + 60_000 };
       if (authStateCache.size > 500) authStateCache.clear();
       authStateCache.set(email, st);
     }

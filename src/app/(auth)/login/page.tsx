@@ -7,6 +7,7 @@ import { useLanguage } from "@/lib/i18n/language-provider";
 import { tr } from "@/lib/i18n/tr";
 import { resetRole } from "@/lib/use-role";
 import { SignupSection } from "@/components/home/signup-section";
+import { TrialExpiredPlans } from "@/components/home/trial-expired-plans";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -18,6 +19,7 @@ export default function LoginPage() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [signupOpen, setSignupOpen] = useState(false);
+  const [trialExpired, setTrialExpired] = useState(false);
 
   // Apre yon chanjman modpas obligatwa, itilizatè 2FA a vini dirèkteman nan etap kòd la.
   useEffect(() => {
@@ -31,12 +33,13 @@ export default function LoginPage() {
       body: JSON.stringify(payload),
     });
     const data = await res.json().catch(() => ({}));
-    return { res, data } as { res: Response; data: { error?: string; mfaRequired?: boolean; mustChangePassword?: boolean; expired?: boolean } };
+    return { res, data } as { res: Response; data: { error?: string; mfaRequired?: boolean; mustChangePassword?: boolean; expired?: boolean; code?: string } };
   }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
+    setTrialExpired(false);
     setLoading(true);
     try {
       if (step === "mfa") {
@@ -62,6 +65,7 @@ export default function LoginPage() {
       setLoading(false);
       if (!res.ok) {
         setError(data.error || `Koneksyon echwe (kòd ${res.status}).`);
+        if (data.code === "trial_expired") setTrialExpired(true);
         return;
       }
       if (data.mustChangePassword) return router.push("/change-password");
@@ -172,6 +176,8 @@ export default function LoginPage() {
           </button>
         )}
       </form>
+
+      {step === "password" && trialExpired && <TrialExpiredPlans email={email.trim().toLowerCase()} />}
 
       {step === "password" && (
         <div className="w-full max-w-sm bg-white dark:bg-dark-surface border border-ink/10 dark:border-dark-border rounded-card p-6">

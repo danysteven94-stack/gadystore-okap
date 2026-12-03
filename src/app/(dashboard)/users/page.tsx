@@ -20,6 +20,7 @@ interface UserSummary {
   businessIds?: string[];
   createdBy: string;
   plan?: PlanId;
+  trialEndsAt?: string;
 }
 
 interface Credentials {
@@ -439,6 +440,15 @@ export default function UsersPage() {
                 {u.role === "admin" && !isSuper && u.plan && (
                   <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
                     <span className="rounded-full px-3 py-1 font-bold bg-ink/10 dark:bg-white/10">{PLANS[u.plan].label}</span>
+                    {u.plan === "trial" && u.trialEndsAt && (() => {
+                      const ms = new Date(u.trialEndsAt).getTime() - Date.now();
+                      const left = Math.ceil(ms / 86_400_000);
+                      return (
+                        <span className={`rounded-full px-3 py-1 font-bold ${ms <= 0 ? "bg-brick text-white" : "bg-amber-500/15 text-amber-700 dark:text-amber-300"}`}>
+                          {ms <= 0 ? "Esè fini" : `${left} jou ki rete`}
+                        </span>
+                      );
+                    })()}
                     {isSuperAdmin && (
                       <select
                         value={u.plan}
