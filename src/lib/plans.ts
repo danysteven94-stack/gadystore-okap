@@ -93,7 +93,7 @@ export function whatsappPlanUrl(planId?: PlanId, contact?: { name?: string; emai
     (planId
       ? `Bonjou, mwen vle yon kont sou PlatfòmNou. Plan mwen chwazi a: ${PLANS[planId].label} (${PLANS[planId].priceHtg ? `${PLANS[planId].priceHtg} HTG` : "gratis"}).`
       : `Bonjou, mwen vle yon kont sou PlatfòmNou. Ki plan ou genyen?\n` +
-        PLAN_IDS.map((id) => `- ${PLANS[id].label}: ${PLANS[id].priceHtg ? `${PLANS[id].priceHtg} HTG` : "gratis"}`).join("\n")) +
+        PAID_PLAN_IDS.map((id) => `- ${PLANS[id].label}: ${PLANS[id].priceHtg} HTG`).join("\n")) +
     (who ? `\n${who}` : "");
   return `https://wa.me/${SALES_WHATSAPP}?text=${encodeURIComponent(text)}`;
 }
