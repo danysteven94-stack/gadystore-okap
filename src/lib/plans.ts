@@ -15,7 +15,7 @@ export interface PlanInfo {
 const SOLO_SHOP_LIMITS = { maxBusinesses: 1, publicShop: true } as const;
 
 /** Kantite jou plan esè gratis la dire. */
-export const TRIAL_DAYS = 5;
+export const TRIAL_DAYS = 15;
 
 export const PLANS: Record<PlanId, PlanInfo> = {
   full: {
@@ -43,8 +43,8 @@ export const PLANS: Record<PlanId, PlanInfo> = {
   },
   trial: {
     id: "trial",
-    label: "Esè gratis (5 jou)",
-    description: "Menm bagay ak plan 2500 HTG a (1 antrepriz + boutik piblik), gratis pandan 5 jou",
+    label: "Esè gratis (15 jou)",
+    description: "Menm bagay ak plan 2500 HTG a (1 antrepriz + boutik piblik), gratis pandan 15 jou",
     ...SOLO_SHOP_LIMITS,
     priceHtg: 0,
     trialDays: TRIAL_DAYS,

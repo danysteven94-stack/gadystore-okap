@@ -23,21 +23,21 @@ describe("plans", () => {
     it("gen menm limit ak plan 2500 HTG la", () => {
       expect(PLANS.trial.maxBusinesses).toBe(PLANS.solo_shop.maxBusinesses);
       expect(PLANS.trial.publicShop).toBe(PLANS.solo_shop.publicShop);
-      expect(PLANS.trial).toMatchObject({ priceHtg: 0, trialDays: 5 });
-      expect(TRIAL_DAYS).toBe(5);
+      expect(PLANS.trial).toMatchObject({ priceHtg: 0, trialDays: 15 });
+      expect(TRIAL_DAYS).toBe(15);
     });
     it("pa nan plan peye yo (pa ofri l pou reaktive)", () => {
       expect(PAID_PLAN_IDS).not.toContain("trial");
       expect(PAID_PLAN_IDS).toEqual(expect.arrayContaining(["full", "solo_shop", "duo"]));
     });
-    it("trialEndIso = 5 jou apre", () => {
+    it("trialEndIso = 15 jou apre", () => {
       const from = new Date("2026-12-01T10:00:00.000Z");
-      expect(trialEndIso(from)).toBe("2026-12-06T10:00:00.000Z");
+      expect(trialEndIso(from)).toBe("2026-12-16T10:00:00.000Z");
     });
     it("isTrialExpired", () => {
-      const now = new Date("2026-12-06T10:00:00.000Z").getTime();
-      expect(isTrialExpired("2026-12-06T09:59:59.000Z", now)).toBe(true);
-      expect(isTrialExpired("2026-12-06T10:00:01.000Z", now)).toBe(false);
+      const now = new Date("2026-12-16T10:00:00.000Z").getTime();
+      expect(isTrialExpired("2026-12-16T09:59:59.000Z", now)).toBe(true);
+      expect(isTrialExpired("2026-12-16T10:00:01.000Z", now)).toBe(false);
       for (const v of [undefined, null, "", "pa-dat"]) expect(isTrialExpired(v, now)).toBe(false);
     });
     it("lyen reaktivasyon an mansyone plan an", () => {

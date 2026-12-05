@@ -111,7 +111,7 @@ export async function PATCH(
       return NextResponse.json({ error: "Plan an fikse sou kont pwopriyetè a (admin). Anplwaye yo swiv li." }, { status: 400 });
     }
     await redis.hset(`user:${email}`, { plan: body.plan });
-    // Plan esè: (re)kòmanse 5 jou. Nenpòt lòt plan: retire dat fen esè a.
+    // Plan esè: (re)kòmanse 15 jou. Nenpòt lòt plan: retire dat fen esè a.
     if (isTrialPlan(body.plan)) await redis.hset(`user:${email}`, { trialEndsAt: trialEndIso() });
     else await redis.hdel(`user:${email}`, "trialEndsAt");
     // Chanje plan reaktive kont (ak anplwaye yo) ki te dezaktive paske esè a te fini.
